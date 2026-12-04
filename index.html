@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2a78d6">
+<title>Stock Reels</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#f4f4f2; --surface:#fcfcfb; --surface-2:#efeeea; --line:#e3e2de;
+    --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#85847f; --accent:#2a78d6;
+    --buy:#2a78d6; --buy-soft:#cde2fb; --sell:#e34948; --sell-soft:#fbdada; --mid:#c9c8c3;
+    --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+    --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg:#121211; --surface:#1a1a19; --surface-2:#252523; --line:#2f2f2c;
+      --ink:#fff; --ink-2:#c3c2b7; --ink-3:#8f8e86; --accent:#3987e5;
+      --buy:#3987e5; --buy-soft:#1c3a5e; --sell:#e66767; --sell-soft:#4a2020; --mid:#4a4a46;
+    }
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden] { display:none !important; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); }
+  body { font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-text-size-adjust:100%; overflow-x:hidden; }
+  a { color:var(--accent); text-decoration:none; }
+  button, select, input { font:inherit; color:inherit; }
+  .num { font-variant-numeric:tabular-nums; }
+
+  /* top bar */
+  header { position:sticky; top:0; z-index:20; background:var(--surface); border-bottom:1px solid var(--line); padding-top:var(--safe-t); }
+  .top { display:flex; align-items:center; gap:10px; padding:10px 16px; max-width:1100px; margin:0 auto; }
+  .brand { font-weight:750; font-size:17px; display:flex; align-items:center; gap:8px; }
+  .brand i { width:24px; height:24px; border-radius:7px; background:var(--accent); color:#fff; display:grid; place-items:center; font-style:normal; font-size:13px; }
+  .updated { margin-left:auto; font-size:12px; color:var(--ink-3); text-align:right; line-height:1.3; }
+  .brand { white-space:nowrap; }
+  @media (max-width:600px) { .updated .runnote { display:none; } }
+
+  /* tabs: bottom bar on phones, under the header on tablets */
+  nav.tabs { position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; background:var(--surface); border-top:1px solid var(--line); padding-bottom:var(--safe-b); }
+  nav.tabs button { flex:1; border:0; background:none; padding:9px 0 8px; min-height:56px; color:var(--ink-3); font-size:12px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; }
+  nav.tabs button b { font-size:20px; line-height:1; font-weight:400; }
+  nav.tabs button.on { color:var(--accent); }
+  .badge { display:inline-block; min-width:18px; padding:0 5px; border-radius:99px; background:var(--accent); color:#fff; font-size:11px; font-weight:800; line-height:18px; text-align:center; }
+  main { max-width:1100px; margin:0 auto; padding:14px 16px calc(84px + var(--safe-b)); }
+  @media (min-width:768px) {
+    nav.tabs { position:sticky; top:calc(49px + var(--safe-t)); bottom:auto; border-top:0; border-bottom:1px solid var(--line); padding:0 16px; justify-content:center; gap:6px; }
+    nav.tabs button { flex:0 0 auto; flex-direction:row; gap:8px; min-height:46px; padding:0 18px; font-size:14px; }
+    nav.tabs button b { font-size:16px; }
+    nav.tabs button.on { box-shadow:inset 0 -2px 0 var(--accent); }
+    main { padding:20px 24px 40px; }
+  }
+
+  /* building blocks */
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-width:0; }
+  .grid { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+  @media (min-width:768px) { .grid.two { grid-template-columns:repeat(2, minmax(0,1fr)); } .grid.four { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+  .grid.four { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  h2 { font-size:16px; margin:0 0 2px; }
+  h3 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); margin:22px 0 8px; }
+  .note { font-size:12.5px; color:var(--ink-3); }
+  .empty { text-align:center; color:var(--ink-3); padding:24px 8px; }
+  .seg { display:flex; background:var(--surface-2); border-radius:10px; padding:3px; gap:2px; }
+  .seg button { flex:1; border:0; background:none; border-radius:8px; padding:8px 4px; min-height:38px; color:var(--ink-2); font-weight:600; font-size:14px; cursor:pointer; }
+  .seg button.on { background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .tile .label { font-size:12px; color:var(--ink-3); }
+  .tile .big { font-size:26px; font-weight:700; letter-spacing:-.02em; margin:2px 0; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; text-transform:uppercase; background:var(--surface-2); color:var(--ink-2); white-space:nowrap; }
+  .pill.buy { background:var(--buy-soft); color:var(--ink); box-shadow:inset 3px 0 0 var(--buy); }
+  .pill.sell { background:var(--sell-soft); color:var(--ink); box-shadow:inset 3px 0 0 var(--sell); }
+  .chip { display:inline-block; font-size:12px; padding:2px 9px; border-radius:99px; background:var(--surface-2); color:var(--ink-2); white-space:nowrap; margin:2px 4px 2px 0; }
+  .tick { font-weight:750; color:var(--ink); cursor:pointer; }
+  .conv { display:inline-flex; gap:2px; vertical-align:middle; margin-left:4px; }
+  .conv i { width:4px; height:10px; border-radius:1px; background:var(--mid); }
+  .conv i.on { background:var(--ink-2); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .bar2 { display:grid; grid-template-columns:1fr 1fr; gap:2px; height:12px; }
+  .bar2 .l { display:flex; justify-content:flex-end; } .bar2 .l span { background:var(--sell); border-radius:4px 0 0 4px; }
+  .bar2 .r span { background:var(--buy); border-radius:0 4px 4px 0; display:block; height:100%; }
+  .bar2 span { height:100%; display:block; }
+  .line { padding:10px 0; border-top:1px solid var(--line); }
+  .line:first-of-type { border-top:0; }
+  .meter { height:10px; background:var(--surface-2); border-radius:5px; overflow:hidden; }
+  .meter span { display:block; height:100%; border-radius:5px; background:var(--ink-2); }
+  .moodbar { display:flex; height:10px; border-radius:5px; overflow:hidden; gap:2px; margin:8px 0 4px; }
+
+  /* feed */
+  .filters { display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:none; }
+  .filters::-webkit-scrollbar { display:none; }
+  .filters select, .filters input { flex:0 0 auto; min-height:40px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface); font-size:14px; max-width:200px; }
+  .filters input[type=search] { min-width:170px; }
+  .toggle { flex:0 0 auto; display:flex; align-items:center; gap:8px; min-height:40px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--surface); font-size:14px; font-weight:600; white-space:nowrap; }
+  .toggle input { width:20px; height:20px; accent-color:var(--accent); }
+  .day { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); margin:18px 0 8px; font-weight:700; }
+  .item { margin-bottom:12px; }
+  .item.new { box-shadow:inset 4px 0 0 var(--accent); }
+  .item-h { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; color:var(--ink-3); }
+  .item-h b { color:var(--ink); font-size:15px; }
+  .newb { font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px; background:var(--accent); color:#fff; }
+  .readbtn { width:100%; min-height:46px; margin:10px 0 2px; border:0; border-radius:11px; background:var(--accent); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+  .readbtn.done { background:var(--surface-2); color:var(--ink-2); font-weight:600; }
+  @media (min-width:768px) { .readbtn { width:auto; padding:0 22px; margin:0 0 0 auto; } .item-h .open { margin-left:0; } }
+  .call { border-left:3px solid var(--line); padding-left:10px; margin:10px 0; }
+  .call.buy { border-left-color:var(--buy); } .call.sell { border-left-color:var(--sell); }
+  .call ul { margin:4px 0 0; padding-left:18px; color:var(--ink-2); font-size:14px; }
+  details summary { cursor:pointer; color:var(--ink-3); font-size:13px; padding:6px 0; }
+  details p { white-space:pre-wrap; margin:4px 0; color:var(--ink-2); font-size:14px; }
+  #readall { position:fixed; left:16px; right:16px; bottom:calc(68px + var(--safe-b)); z-index:25; min-height:52px; border:0; border-radius:14px; background:var(--accent); color:#fff; font-size:16px; font-weight:800; box-shadow:0 6px 20px rgba(0,0,0,.25); cursor:pointer; }
+  @media (min-width:768px) { #readall { left:auto; right:24px; bottom:24px; padding:0 26px; } }
+
+  /* tickers */
+  .trow { display:grid; grid-template-columns:minmax(0,1fr) 110px; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .trow:first-of-type { border-top:0; }
+  @media (min-width:768px) { .trow { grid-template-columns:200px minmax(0,1fr) 160px; } .trow .who { display:block !important; } }
+  .trow .who { display:none; font-size:12.5px; color:var(--ink-2); }
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="brand"><i>↗</i>Stock Reels</div>
+  <div class="updated" id="updated">Loading…</div>
+</div></header>
+<nav class="tabs" id="tabs">
+  <button data-t="insights" class="on"><b>◔</b>Insights</button>
+  <button data-t="feed"><b>☰</b><span>Feed <span id="newcount"></span></span></button>
+  <button data-t="tickers"><b>$</b>Tickers</button>
+</nav>
+
+<main>
+  <section id="insights">
+    <div class="seg" id="range"><button data-r="7" class="on">7 days</button><button data-r="30">30 days</button><button data-r="90">90 days</button><button data-r="all">All</button></div>
+    <div class="grid four" id="tiles" style="margin-top:12px"></div>
+    <h3>Where the crowd agrees</h3>
+    <div class="grid two">
+      <div class="card"><h2>Crowd conviction</h2><div class="note">Stocks the most different creators say to buy</div><div id="consensus"></div></div>
+      <div class="grid" style="align-content:start">
+        <div class="card"><h2>Group selling</h2><div id="selling"></div></div>
+        <div class="card"><h2>Split opinions</h2><div id="split"></div></div>
+      </div>
+    </div>
+    <h3>Exit watch</h3>
+    <div class="grid two">
+      <div class="card"><h2>Caution & exit signals</h2><div class="note">Creators showing each signal · previous period after the arrow</div><div id="signals"></div></div>
+      <div class="card"><h2>Latest warnings</h2><div id="warnings"></div></div>
+    </div>
+    <h3>Macro & economy</h3>
+    <div class="grid two">
+      <div class="card"><h2>What creators are talking about</h2><div id="topics"></div></div>
+      <div class="card"><h2>Latest macro & market takes</h2><div id="macro"></div></div>
+    </div>
+    <h3>Where the money is moving</h3>
+    <div class="grid two">
+      <div class="card"><h2>Themes: net buying vs selling</h2><div id="themes"></div></div>
+      <div class="card"><h2>What they said about rotating</h2><div id="rotnotes"></div></div>
+    </div>
+    <h3>Creator stance</h3>
+    <div class="card" id="creators"></div>
+    <p class="note" style="margin-top:16px">Counts are creators, not posts. Summaries describe what creators say. Not investment advice.</p>
+  </section>
+
+  <section id="feed" hidden>
+    <div class="filters">
+      <label class="toggle"><input type="checkbox" id="fnew"> Only new</label>
+      <input type="search" id="fq" placeholder="Search…">
+      <select id="fp"><option value="">All creators</option></select>
+      <select id="ft"><option value="">Any ticker</option></select>
+      <select id="fa"><option value="">Any call</option><option value="buy">Buy</option><option value="sell">Sell</option><option value="hold">Hold</option><option value="watch">Watch</option></select>
+      <select id="fy"><option value="">Any type</option></select>
+      <select id="fo"><option value="">Any macro topic</option></select>
+      <select id="fd"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+    </div>
+    <div class="note" id="feedcount"></div>
+    <div id="feedlist"></div>
+  </section>
+
+  <section id="tickers" hidden>
+    <div class="seg" id="trange"><button data-r="7">7 days</button><button data-r="30" class="on">30 days</button><button data-r="90">90 days</button><button data-r="all">All</button></div>
+    <div class="filters" style="margin-top:10px"><input type="search" id="tq" placeholder="Find ticker or company…" style="flex:1;max-width:none"></div>
+    <div class="card" id="tickerlist"></div>
+  </section>
+</main>
+<button id="readall" hidden></button>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => (s ?? "").toString().replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const short = iso => iso ? new Date(iso.length === 10 ? iso + "T12:00" : iso).toLocaleDateString(undefined, {month:"short", day:"numeric"}) : "";
+const when = iso => new Date(iso).toLocaleString(undefined, {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
+const dayName = iso => new Date(iso).toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"});
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const conv = c => { const n = {low:1, medium:2, high:3}[c] || 0; return n ? `<span class="conv">${[1,2,3].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>` : ""; };
+const pill = a => `<span class="pill ${a === "buy" || a === "sell" ? a : ""}">${esc(a || "?")}</span>`;
+const moodPill = m => m && m !== "none" ? `<span class="pill ${m === "bullish" ? "buy" : m === "bearish" ? "sell" : ""}">${esc(m)}</span>` : "";
+let D = null, tab = store.get("ptab", "insights"), range = store.get("prange", "7"), trange = "30";
+let read = new Set(store.get("pread", []));
+// first visit: everything older than 2 days counts as read, so "new" means recent
+if (!store.get("pseen", false)) { /* set after data loads */ }
+
+/* ------------------------------------------------ tabs */
+function show(t) {
+  tab = t; store.set("ptab", t);
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  $$("main > section").forEach(s => s.hidden = s.id !== t);
+  scrollTo(0, 0); render();
+}
+$("#tabs").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.t); };
+
+/* ------------------------------------------------ insights */
+function exitStatus(sh) {
+  if (sh >= .6) return ["var(--critical)", "High"]; if (sh >= .4) return ["var(--serious)", "Elevated"];
+  if (sh >= .2) return ["var(--warning)", "Some"]; return ["var(--good)", "Calm"];
+}
+function renderInsights() {
+  const x = D.insights[range];
+  $$("#range button").forEach(b => b.classList.toggle("on", b.dataset.r === range));
+  const ex = x.exit, share = ex.active ? ex.worried / ex.active : 0, [c, label] = exitStatus(share), m = x.mood;
+  $("#tiles").innerHTML = `
+    <div class="card tile"><div class="label">Posts analyzed</div><div class="big num">${x.totals.items}</div><div class="note">${x.totals.prev_items ? `${x.totals.prev_items} the period before` : "&nbsp;"}</div></div>
+    <div class="card tile"><div class="label">Creators · stocks</div><div class="big num">${x.totals.creators} · ${x.totals.tickers}</div><div class="note">active in this period</div></div>
+    <div class="card tile"><div class="label">Exit alarm</div><div class="big num">${ex.worried}<span class="note"> / ${ex.active}</span></div>
+      <div class="row"><span class="pill" style="box-shadow:inset 3px 0 0 ${c}">${label}</span><span class="note">${Math.round(share * 100)}% bearish or cashing out</span></div></div>
+    <div class="card tile"><div class="label">Market mood</div>
+      <div class="moodbar">${["bullish","neutral","bearish"].map(k => m[k] ? `<span style="flex:${m[k]};background:${k==="bullish"?"var(--buy)":k==="bearish"?"var(--sell)":"var(--mid)"}"></span>` : "").join("")}</div>
+      <div class="note num">${m.bullish} bullish · ${m.neutral} neutral · ${m.bearish} bearish</div></div>`;
+  const maxN = Math.max(1, ...x.consensus.map(r => Math.max(r.n_buy, r.n_sell)), ...x.selling.map(r => r.n_sell));
+  const twoBar = r => `<div class="bar2"><div class="l">${r.n_sell ? `<span style="width:${r.n_sell/maxN*100}%"></span>` : ""}</div><div class="r">${r.n_buy ? `<span style="width:${r.n_buy/maxN*100}%"></span>` : ""}</div></div>`;
+  $("#consensus").innerHTML = x.consensus.length ? x.consensus.slice(0, 15).map(r => `<div class="line">
+      <div class="row"><span class="tick" data-tk="${esc(r.ticker)}">${esc(r.ticker)}</span><span class="note">${esc(r.theme || r.company || "")}</span>
+        <span class="note num" style="margin-left:auto">${r.n_buy} buy${r.n_sell ? ` · ${r.n_sell} sell` : ""}${r.n_high ? ` · ${r.n_high} high-conv.` : ""}</span></div>
+      ${twoBar(r)}
+      <div class="note" style="margin-top:3px">${r.buyers.map(b => "@" + esc(b.profile)).join(", ")}</div></div>`).join("")
+    : `<div class="empty">No buy calls in this period.</div>`;
+  $("#selling").innerHTML = x.selling.length ? x.selling.slice(0, 8).map(r => `<div class="line"><div class="row"><span class="tick" data-tk="${esc(r.ticker)}">${esc(r.ticker)}</span>
+      <span class="note num" style="margin-left:auto">${r.n_sell} selling</span></div>${twoBar(r)}<div class="note">${r.sellers.map(b => "@" + esc(b.profile)).join(", ")}</div></div>`).join("")
+    : `<div class="empty">Nobody is selling in this period.</div>`;
+  $("#split").innerHTML = x.split.length ? x.split.map(r => `<div class="line"><span class="tick" data-tk="${esc(r.ticker)}">${esc(r.ticker)}</span>
+      <div class="note">${r.n_buy} buying (${r.buyers.map(b => "@" + esc(b.profile)).join(", ")}) · ${r.n_sell} selling (${r.sellers.map(b => "@" + esc(b.profile)).join(", ")})</div></div>`).join("")
+    : `<div class="empty">No disagreements right now.</div>`;
+  const sMax = Math.max(1, ...x.signals.map(s => Math.max(s.now, s.prev)));
+  $("#signals").innerHTML = x.signals.map(s => `<div class="line"><div class="row"><span>${s.exit ? "⚠︎ " : ""}${esc(s.label)}</span>
+      <span class="note num" style="margin-left:auto">${s.now} ${s.now > s.prev ? "▲" : s.now < s.prev ? "▼" : "·"} ${s.prev}</span></div>
+      <div class="meter"><span style="width:${s.now/sMax*100}%;${s.exit ? "background:var(--serious)" : ""}"></span></div></div>`).join("");
+  const sigLabel = k => x.signals.find(z => z.key === k)?.label || k;
+  $("#warnings").innerHTML = x.warning_items.length ? x.warning_items.map(w => `<div class="line"><div class="row"><b>@${esc(w.profile)}</b><span class="note">${short(w.posted_at)}</span>
+      ${moodPill(w.market_view)}<a href="${esc(w.url)}" target="_blank" style="margin-left:auto">open ↗</a></div>
+      <div>${w.signals.map(s => `<span class="chip">${esc(sigLabel(s))}</span>`).join("")}</div>
+      <div class="note" style="color:var(--ink-2)">${esc(w.summary || "")}</div></div>`).join("") : `<div class="empty">No warnings in this period.</div>`;
+  const tMax = Math.max(1, ...x.macro_topics.map(t => Math.max(t.now, t.prev)));
+  $("#topics").innerHTML = x.macro_topics.length ? x.macro_topics.slice(0, 12).map(t => `<div class="line" data-topic="${esc(t.label)}" style="cursor:pointer"><div class="row"><span>${esc(t.label)}</span>
+      <span class="note num" style="margin-left:auto">${t.now} ${t.now > t.prev ? "▲" : t.now < t.prev ? "▼" : "·"} ${t.prev}</span></div>
+      <div class="meter"><span style="width:${t.now/tMax*100}%;background:var(--accent)"></span></div></div>`).join("") : `<div class="empty">No macro talk in this period.</div>`;
+  $("#macro").innerHTML = x.macro_items.length ? x.macro_items.map(w => `<div class="line"><div class="row"><b>@${esc(w.profile)}</b><span class="note">${short(w.posted_at)}</span>
+      ${w.type ? `<span class="pill">${esc(w.type)}</span>` : ""}${moodPill(w.market_view)}<a href="${esc(w.url)}" target="_blank" style="margin-left:auto">open ↗</a></div>
+      <div class="note" style="color:var(--ink-2)">${esc(w.summary || "")}</div>
+      <div>${w.topics.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>`).join("") : `<div class="empty">Nothing yet.</div>`;
+  const th = x.themes.slice(0, 12), thMax = Math.max(1, ...th.map(r => Math.abs(r.net)));
+  $("#themes").innerHTML = th.length ? th.map(r => `<div class="line"><div class="row"><span>${esc(r.name)}</span>
+      <span class="note num" style="margin-left:auto">${r.net > 0 ? "+" : ""}${r.net} (${r.buy} buy · ${r.sell} sell)</span></div>
+      <div class="bar2"><div class="l">${r.net < 0 ? `<span style="width:${-r.net/thMax*100}%"></span>` : ""}</div><div class="r">${r.net > 0 ? `<span style="width:${r.net/thMax*100}%"></span>` : ""}</div></div></div>`).join("")
+    : `<div class="empty">No buy or sell calls in this period.</div>`;
+  $("#rotnotes").innerHTML = x.rotation_notes.length ? x.rotation_notes.map(n => `<div class="line"><b>@${esc(n.profile)}</b> <span class="note">${short(n.posted_at)}</span>
+      <div style="color:var(--ink-2)">“${esc(n.rotation_note)}” <a href="${esc(n.url)}" target="_blank">↗</a></div></div>`).join("") : `<div class="empty">No rotation talk in this period.</div>`;
+  $("#creators").innerHTML = x.creators.length ? x.creators.map(c => `<div class="line"><div class="row"><b data-prof="${esc(c.profile)}" style="cursor:pointer">@${esc(c.profile)}</b>
+      ${moodPill(c.mood)}<span class="note" style="margin-left:auto">${c.items} post(s)</span></div>
+      ${c.buys.length ? `<div class="note">Buying: ${c.buys.map(t => `<span class="tick" data-tk="${esc(t)}">${esc(t)}</span>`).join(", ")}</div>` : ""}
+      ${c.sells.length ? `<div class="note">Selling: ${c.sells.map(t => `<span class="tick" data-tk="${esc(t)}">${esc(t)}</span>`).join(", ")}</div>` : ""}
+      <div>${c.signals.map(s => `<span class="chip">${esc(s)}</span>`).join("")}</div></div>`).join("") : `<div class="empty">No posts in this period.</div>`;
+}
+$("#range").onclick = e => { const r = e.target.dataset.r; if (r) { range = r; store.set("prange", r); renderInsights(); } };
+$("#insights").addEventListener("click", e => {
+  const tk = e.target.closest("[data-tk]")?.dataset.tk; if (tk) return goFeed({t: tk});
+  const tp = e.target.closest("[data-topic]")?.dataset.topic; if (tp) return goFeed({o: tp});
+  const pr = e.target.closest("[data-prof]")?.dataset.prof; if (pr) return goFeed({p: pr});
+});
+
+/* ------------------------------------------------ feed */
+function goFeed(f) {
+  for (const id of ["fq","fp","ft","fa","fy","fo"]) $("#" + id).value = "";
+  if (f.t) $("#ft").value = f.t; if (f.o) $("#fo").value = f.o; if (f.p) $("#fp").value = f.p;
+  $("#fd").value = range === "7" ? "7" : range === "30" ? "30" : "90";
+  $("#fnew").checked = false; show("feed");
+}
+function filtered() {
+  const q = $("#fq").value.trim().toLowerCase(), p = $("#fp").value, t = $("#ft").value, a = $("#fa").value,
+        y = $("#fy").value, o = $("#fo").value, onlyNew = $("#fnew").checked;
+  const since = Date.now() - parseInt($("#fd").value) * 864e5;
+  return D.reels.filter(r => new Date(r.at) >= since && (!p || r.p === p) && (!y || r.ty === y) && (!o || r.top.includes(o))
+    && (!t || r.st.some(s => s.t === t)) && (!a || r.st.some(s => s.a === a && (!t || s.t === t)))
+    && (!onlyNew || !read.has(r.id))
+    && (!q || `${r.s} ${r.o} ${r.cap} ${r.p} ${r.st.map(s => s.t + " " + s.c).join(" ")}`.toLowerCase().includes(q)));
+}
+function renderFeed() {
+  const items = filtered(), unread = items.filter(r => !read.has(r.id)).length;
+  $("#feedcount").textContent = `${items.length} post(s)${unread ? ` · ${unread} new` : ""}`;
+  $("#readall").hidden = !(tab === "feed" && unread);
+  $("#readall").textContent = `✓ Mark ${unread === 1 ? "this 1" : "all " + unread} as read`;
+  if (!items.length) { $("#feedlist").innerHTML = `<div class="empty">${$("#fnew").checked ? "All caught up ✓" : "Nothing matches these filters."}</div>`; return; }
+  let html = "", last = "";
+  for (const r of items.slice(0, 200)) {
+    const d = dayName(r.at), isNew = !read.has(r.id);
+    if (d !== last) { html += `<div class="day">${esc(d)}</div>`; last = d; }
+    html += `<div class="card item ${isNew ? "new" : ""}" data-id="${esc(r.id)}">
+      <div class="item-h">${isNew ? `<span class="newb">NEW</span>` : ""}<b>@${esc(r.p)}</b><span>${when(r.at)}</span>
+        ${r.ty ? `<span class="pill">${esc(r.ty)}</span>` : ""}${moodPill(r.mv)}
+        ${r.dup ? `<span class="chip">posted ${r.dup + 1}×</span>` : ""}
+        <a class="open" href="${esc(r.u)}" target="_blank" style="margin-left:auto">Open on Instagram ↗</a>
+        <button class="readbtn ${isNew ? "" : "done"}" data-read="${esc(r.id)}">${isNew ? "✓ Mark as read" : "Read ✓ · mark as new"}</button></div>
+      ${r.sig.length ? `<div style="margin-top:6px">${r.sig.map(s => `<span class="chip">${esc(s)}</span>`).join("")}</div>` : ""}
+      ${r.st.map(s => `<div class="call ${esc(s.a)}"><span class="tick" data-tk="${esc(s.t)}">${esc(s.t)}</span> <span class="note">${esc(s.c || "")}${s.th ? " · " + esc(s.th) : ""}</span>
+        ${pill(s.a)}${conv(s.v)}<ul>${(s.r || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+      ${r.top.length ? `<div>${r.top.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
+      <div style="margin-top:6px">${esc(r.s)}</div>
+      ${r.rot ? `<div class="note" style="color:var(--ink-2)">↻ ${esc(r.rot)}</div>` : ""}
+      ${r.o ? `<details><summary>Outline of what was said</summary><p>${esc(r.o)}</p></details>` : ""}
+      ${r.cap ? `<details><summary>Caption</summary><p>${esc(r.cap)}</p></details>` : ""}
+    </div>`;
+  }
+  if (items.length > 200) html += `<div class="empty">Showing the newest 200. Narrow the filters to see older posts.</div>`;
+  $("#feedlist").innerHTML = html;
+}
+function saveRead() { store.set("pread", [...read]); updateCount(); }
+function updateCount() { const n = D.reels.filter(r => !read.has(r.id)).length; $("#newcount").innerHTML = n ? `<span class="badge">${n}</span>` : ""; }
+$("#feedlist").addEventListener("click", e => {
+  const b = e.target.closest("[data-read]");
+  if (b) {
+    const id = b.dataset.read;
+    if (read.has(id)) read.delete(id); else read.add(id);
+    saveRead();
+    if ($("#fnew").checked && read.has(id)) { b.closest(".item").remove(); renderFeedCount(); } else renderFeed();
+    return;
+  }
+  const tk = e.target.closest("[data-tk]")?.dataset.tk; if (tk) { $("#ft").value = tk; renderFeed(); scrollTo(0, 0); }
+});
+function renderFeedCount() { const items = filtered(); const unread = items.filter(r => !read.has(r.id)).length;
+  $("#feedcount").textContent = `${items.length} post(s)${unread ? ` · ${unread} new` : ""}`;
+  $("#readall").hidden = !unread; $("#readall").textContent = `✓ Mark ${unread === 1 ? "this 1" : "all " + unread} as read`;
+  if (!unread && $("#fnew").checked) renderFeed(); }
+$("#readall").onclick = () => { filtered().forEach(r => read.add(r.id)); saveRead(); renderFeed(); };
+["fq"].forEach(id => $("#" + id).addEventListener("input", () => { clearTimeout(window._q); window._q = setTimeout(renderFeed, 200); }));
+["fp","ft","fa","fy","fo","fd"].forEach(id => $("#" + id).addEventListener("change", renderFeed));
+$("#fnew").checked = store.get("ponlynew", false);
+$("#fnew").addEventListener("change", () => { store.set("ponlynew", $("#fnew").checked); renderFeed(); });
+
+/* ------------------------------------------------ tickers (from the feed data) */
+function renderTickers() {
+  $$("#trange button").forEach(b => b.classList.toggle("on", b.dataset.r === trange));
+  const since = trange === "all" ? 0 : Date.now() - parseInt(trange) * 864e5, q = $("#tq").value.trim().toLowerCase();
+  const map = {};
+  for (const r of D.reels) if (new Date(r.at) >= since) for (const s of r.st) {
+    const t = map[s.t] ||= {t: s.t, c: s.c, th: s.th, calls: [], buy: new Set(), sell: new Set(), who: new Set()};
+    t.calls.push({p: r.p, at: r.at, a: s.a}); t.who.add(r.p);
+    if (s.a === "buy") t.buy.add(r.p); if (s.a === "sell") t.sell.add(r.p);
+  }
+  const rows = Object.values(map).filter(t => !q || t.t.toLowerCase().includes(q) || (t.c || "").toLowerCase().includes(q))
+    .sort((a, b) => b.who.size - a.who.size || b.calls.length - a.calls.length);
+  const max = Math.max(1, ...rows.map(t => Math.max(t.buy.size, t.sell.size)));
+  $("#tickerlist").innerHTML = rows.length ? rows.slice(0, 150).map(t => `<div class="trow">
+      <div><span class="tick" data-tk="${esc(t.t)}">${esc(t.t)}</span> <span class="note">${esc(t.c || "")}</span>
+        <div class="note">${esc(t.th || "")} · ${t.who.size} creator(s)</div></div>
+      <div class="who">${t.calls.slice(0, 4).map(c => `@${esc(c.p)} ${short(c.at)} ${pill(c.a)}`).join("<br>")}</div>
+      <div><div class="bar2"><div class="l">${t.sell.size ? `<span style="width:${t.sell.size/max*100}%"></span>` : ""}</div><div class="r">${t.buy.size ? `<span style="width:${t.buy.size/max*100}%"></span>` : ""}</div></div>
+        <div class="note num" style="display:flex;justify-content:space-between"><span>${t.sell.size || ""}</span><span>${t.buy.size || ""}</span></div></div></div>`).join("")
+    : `<div class="empty">No stocks match.</div>`;
+}
+$("#trange").onclick = e => { const r = e.target.dataset.r; if (r) { trange = r; renderTickers(); } };
+$("#tq").addEventListener("input", renderTickers);
+$("#tickerlist").addEventListener("click", e => { const tk = e.target.closest("[data-tk]")?.dataset.tk; if (tk) goFeed({t: tk}); });
+
+/* ------------------------------------------------ boot */
+function render() { if (!D) return; ({insights: renderInsights, feed: renderFeed, tickers: renderTickers})[tab](); if (tab !== "feed") $("#readall").hidden = true; }
+function fill(sel, values, label) { $(sel).innerHTML = `<option value="">${label}</option>` + values.map(v => `<option>${esc(v)}</option>`).join(""); }
+fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => {
+  D = d;
+  if (!store.get("pseen", false)) {   // first visit: only the last 2 days count as new
+    const cut = Date.now() - 2 * 864e5;
+    D.reels.forEach(r => { if (new Date(r.at) < cut) read.add(r.id); });
+    store.set("pseen", true); store.set("pread", [...read]);
+  }
+  const ids = new Set(D.reels.map(r => r.id)); read = new Set([...read].filter(id => ids.has(id))); store.set("pread", [...read]);
+  $("#updated").innerHTML = `Updated ${when(D.generated_at)}<span class="runnote"><br>${esc(D.last_run?.note || "")}</span>`;
+  fill("#fp", [...new Set(D.reels.map(r => r.p))].sort(), "All creators");
+  fill("#ft", [...new Set(D.reels.flatMap(r => r.st.map(s => s.t)))].sort(), "Any ticker");
+  fill("#fy", [...new Set(D.reels.map(r => r.ty).filter(Boolean))].sort(), "Any type");
+  fill("#fo", [...new Set(D.reels.flatMap(r => r.top))].sort(), "Any macro topic");
+  updateCount(); show(tab);
+}).catch(() => { $("#updated").textContent = "Couldn't load the data. Pull down to refresh."; });
+</script>
+</body>
+</html>
